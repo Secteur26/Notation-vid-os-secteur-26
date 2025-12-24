@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Notation vidéo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    background: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+.container {
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    font-weight: normal;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    background: #111;
+    border: 1px solid #333;
+    color: #fff;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #fff;
+    color: #000;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ccc;
+}
+
+/* ⭐ ÉTOILES ⭐ */
+.stars {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.stars input {
+    display: none;
+}
+
+.stars label {
+    font-size: 40px;
+    color: #333;
+    cursor: pointer;
+}
+
+.stars input:checked ~ label,
+.stars label:hover,
+.stars label:hover ~ label {
+    color: gold;
+}
+
+.merci {
+    display: none;
+    text-align: center;
+    margin-top: 30px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Note la vidéo ⭐</h1>
+
+<form id="form" action="https://formspree.io/f/mpqaepzr" method="POST">
+
+<label>Nom</label>
+<input type="text" name="nom" required>
+
+<label>Email</label>
+<input type="email" name="email" required>
+
+<label>Nom de la vidéo</label>
+<input type="text" id="video" name="nom_de_la_video" readonly>
+
+<label>Note</label>
+<div class="stars">
+    <input type="radio" id="star5" name="note" value="5" required>
+    <label for="star5">★</label>
+
+    <input type="radio" id="star4" name="note" value="4">
+    <label for="star4">★</label>
+
+    <input type="radio" id="star3" name="note" value="3">
+    <label for="star3">★</label>
+
+    <input type="radio" id="star2" name="note" value="2">
+    <label for="star2">★</label>
+
+    <input type="radio" id="star1" name="note" value="1">
+    <label for="star1">★</label>
+</div>
+
+<label>Message</label>
+<textarea name="message" rows="4"></textarea>
+
+<!-- Anti-spam -->
+<input type="text" name="_gotcha" style="display:none">
+
+<button type="submit">Envoyer</button>
+</form>
+
+<div class="merci" id="merci">
+Merci pour votre message 🙏
+</div>
+</div>
+
+<script>
+// 🔗 Auto-remplissage nom vidéo depuis l'URL
+const params = new URLSearchParams(window.location.search);
+const videoName = params.get("video");
+document.getElementById("video").value =
+    videoName ? decodeURIComponent(videoName) : "Vidéo non précisée";
+
+// 📩 Envoi sans recharger la page
+const form = document.getElementById("form");
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "Accept": "application/json" }
+    }).then(response => {
+        if (response.ok) {
+            form.style.display = "none";
+            document.getElementById("merci").style.display = "block";
+        } else {
+            alert("Erreur lors de l'envoi.");
+        }
+    }).catch(() => {
+        alert("Erreur réseau.");
+    });
+});
+</script>
+
+</body>
+</html>
